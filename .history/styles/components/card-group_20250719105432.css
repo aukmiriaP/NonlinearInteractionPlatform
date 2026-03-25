@@ -1,0 +1,14 @@
+.card-group-container {
+    position: absolute;
+    background-color: rgba(192, 192, 192, 0.2);
+    border: 1px dashed rgb(192, 192, 192);
+    border-radius: 8px;
+    box-sizing: border-box;
+    pointer-events: auto;
+    cursor: default; /* 改为默认鼠标样式，避免在不应该拖拽的区域显示抓握手势 */
+    z-index: 0;
+}
+
+.card-group-container.dragging {
+    cursor: grabbing;
+}

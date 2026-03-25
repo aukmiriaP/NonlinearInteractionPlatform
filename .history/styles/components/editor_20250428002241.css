@@ -1,0 +1,46 @@
+.editor-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.canvas-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+    transform-origin: 0 0;
+}
+
+.editor-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: all;
+}
+
+.paragraph-card {
+    position: absolute;
+    z-index: 1;
+    will-change: transform;
+    transform-origin: 0 0;
+    pointer-events: auto;
+}
+
+/* 移除所有默认过渡效果 */
+.paragraph-card,
+.canvas-container,
+.editor-canvas {
+    transition: none !important;
+}
+
+/* 仅在非拖拽状态下应用光标样式过渡 */
+.editor-canvas:not(.dragging) {
+    transition: cursor 0.2s ease;
+}

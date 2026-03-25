@@ -1,0 +1,31 @@
+.editor-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.editor-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: all;
+    transition: cursor 0.2s ease;
+}
+
+.editor-canvas:hover {
+    cursor: default;
+}
+
+.editor-canvas.dragging {
+    cursor: grab;
+}
+
+/* 确保卡片在画布上层 */
+.paragraph-card {
+    position: absolute;
+    z-index: 1;
+}

@@ -1,0 +1,43 @@
+.container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.canvas-container {
+    position: absolute;
+    transform-origin: 0 0;
+    will-change: transform;
+    background: transparent;
+}
+
+.canvas-container:hover {
+    cursor: default;
+}
+
+.canvas-container.dragging {
+    cursor: grab;
+}
+
+/* 移除所有默认过渡效果 */
+.canvas-container,
+.paragraph-card {
+    transition: none;
+}
+
+/* 只在特定操作时添加过渡效果 */
+.canvas-container.with-transition,
+.paragraph-card.with-transition {
+    transition: transform 0.2s ease;
+}
+
+/* 确保卡片在画布上层 */
+.paragraph-card {
+    position: absolute;
+    will-change: transform;
+    pointer-events: auto;
+    user-select: none;
+}
+
+

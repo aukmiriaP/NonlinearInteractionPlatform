@@ -1,0 +1,11 @@
+/* 添加或修改连接线悬停样式 */
+.connection-line.connection-line-hover {
+    stroke: #ff0000; /* 悬停时变红 */
+    stroke-width: 4px; /* 悬停时变粗 */
+    stroke-dasharray: none; /* 确保没有虚线效果 */
+    opacity: 1; /* 完全不透明 */
+    cursor: pointer; /* 鼠标形状变为手型，提示可点击 */
+    filter: drop-shadow(0 0 3px rgba(255, 0, 0, 0.5)); /* 添加轻微阴影，增强视觉效果 */
+    transition: stroke 0.2s, stroke-width 0.2s; /* 平滑过渡效果 */
+}
+

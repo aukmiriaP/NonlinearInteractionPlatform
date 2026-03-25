@@ -1,0 +1,265 @@
+/* 回收站功能样式 */
+
+/* 回收站按钮 */
+.recycle-button {
+    background: #6c757d !important;
+}
+
+.recycle-button:hover {
+    background: #5a6268 !important;
+}
+
+.recycle-button svg {
+    width: 24px;
+    height: 24px;
+    fill: white;
+}
+
+/* 回收站计数徽章 */
+.recycle-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ff4757;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+/* 右侧边栏 */
+.recycle-sidebar {
+    position: fixed;
+    top: 0;
+    right: -350px;
+    width: 350px;
+    height: 100vh;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-left: 1px solid var(--border-color);
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+    transition: right 0.3s ease;
+    z-index: 1001;
+    display: flex;
+    flex-direction: column;
+}
+
+.recycle-sidebar.open {
+    right: 0;
+}
+
+/* 回收站标题栏 */
+.recycle-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--background-color);
+}
+
+.recycle-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--text-color);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.recycle-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text-color);
+    margin-left: auto;
+    padding: 5px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.recycle-close:hover {
+    background: var(--hover-color);
+}
+
+/* 回收站内容区域 */
+.recycle-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+/* 空状态 */
+.recycle-empty {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 40px 20px;
+}
+
+.recycle-empty svg {
+    width: 64px;
+    height: 64px;
+    fill: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+/* 回收站卡片列表 */
+.recycle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 回收站中的卡片项 */
+.recycle-item {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px;
+    position: relative;
+    transition: all 0.2s;
+}
+
+.recycle-item:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 回收站卡片头部 */
+.recycle-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.recycle-item-id {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-family: monospace;
+}
+
+.recycle-item-type {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+}
+
+.recycle-item-type.text {
+    background: var(--primary-color);
+}
+
+.recycle-item-type.prompt {
+    background: var(--secondary-color);
+}
+
+/* 回收站卡片内容预览 */
+.recycle-item-content {
+    font-size: 14px;
+    color: var(--text-color);
+    margin-bottom: 12px;
+    max-height: 60px;
+    overflow: hidden;
+    line-height: 1.4;
+    position: relative;
+}
+
+.recycle-item-content::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(transparent, white);
+}
+
+/* 回收站卡片操作区 */
+.recycle-item-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.recycle-item-time {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.recycle-restore-btn {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.recycle-restore-btn:hover {
+    background: var(--primary-hover);
+}
+
+/* 回收站遮罩层 */
+.recycle-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.recycle-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .recycle-sidebar {
+        width: 100vw;
+        right: -100vw;
+    }
+    
+    .recycle-button {
+        bottom: 60px;
+        right: 15px;
+        width: 50px;
+        height: 50px;
+    }
+    
+    .recycle-button svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+/* 滚动条样式 */
+.recycle-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.recycle-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.recycle-content::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+.recycle-content::-webkit-scrollbar-thumb:hover {
+    background: var(--text-secondary);
+}

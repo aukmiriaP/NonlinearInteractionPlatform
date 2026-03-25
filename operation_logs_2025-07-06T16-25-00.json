@@ -1,0 +1,124 @@
+{
+  "totalRecords": 10,
+  "connectionRecords": 2,
+  "cardOperationRecords": 8,
+  "logs": [
+    {
+      "timestamp": "2025-07-07T00:24:28.308+08:00",
+      "category": "card_operation",
+      "operationType": "create",
+      "cardId": "prompt_1",
+      "cardType": "prompt",
+      "oldContent": null,
+      "newContent": {
+        "title": "规范表述",
+        "prompt": "以下是一段文字，请你修改它的表述，使其能够满足现代汉语规范的需求。"
+      }
+    },
+    {
+      "timestamp": "2025-07-07T00:24:28.310+08:00",
+      "category": "card_operation",
+      "operationType": "create",
+      "cardId": "text_card_1",
+      "cardType": "text",
+      "oldContent": null,
+      "newContent": {
+        "content": "欢迎使用AI助手！这是一个示例卡片，想要流畅地使用，你只需要记住一个规则——插头插在插座上：左边的插头插在右边的插座上，以及上面的插头插在下面的插座上。"
+      }
+    },
+    {
+      "timestamp": "2025-07-07T00:24:28.310+08:00",
+      "category": "card_operation",
+      "operationType": "create",
+      "cardId": "text_card_2",
+      "cardType": "text",
+      "oldContent": null,
+      "newContent": {
+        "content": "这是另一个示例卡片，你可以拖动、缩放、连接、删除它们。你也可以点击右下角的 “+”号添加新卡片。"
+      }
+    },
+    {
+      "timestamp": "2025-07-07T00:24:28.322+08:00",
+      "category": "card_operation",
+      "operationType": "create",
+      "cardId": "prompt_2",
+      "cardType": "prompt",
+      "oldContent": null,
+      "newContent": {
+        "title": "衔接",
+        "prompt": "以下有两段文字，我想依次把它们衔接在一起，但直接衔接太突兀了。请你编写第三段文字，可以插在两段文字之间，让表达顺畅。"
+      }
+    },
+    {
+      "timestamp": "2025-07-07T00:24:28.383+08:00",
+      "category": "card_operation",
+      "operationType": "create",
+      "cardId": "prompt_3",
+      "cardType": "prompt",
+      "oldContent": null,
+      "newContent": {
+        "title": "稿件整体化",
+        "prompt": "以下写得太细碎了。请你改写这段文字，使其整体性强一些。你不必遵循原文字的结构，可以根据它的内容，重新提炼大纲后再重写，要求情感真挚、用词标准。"
+      }
+    },
+    {
+      "timestamp": "2025-07-07T00:24:43.946+08:00",
+      "category": "card_operation",
+      "operationType": "edit",
+      "cardId": "prompt_1",
+      "cardType": "prompt",
+      "oldContent": {
+        "title": "规范表述",
+        "prompt": "以下是一段文字，请你修改它的表述，使其能够满足现代汉语规范的需求。"
+      },
+      "newContent": {
+        "title": "规范表述",
+        "prompt": "以下是一段文字，请你修改它的表述，使其能够满足现代汉语规范的需求。1"
+      }
+    },
+    {
+      "timestamp": "2025-07-07T00:24:45.963+08:00",
+      "category": "card_operation",
+      "operationType": "edit",
+      "cardId": "text_card_1",
+      "cardType": "text",
+      "oldContent": {
+        "content": "欢迎使用AI助手！这是一个示例卡片，想要流畅地使用，你只需要记住一个规则——插头插在插座上：左边的插头插在右边的插座上，以及上面的插头插在下面的插座上。"
+      },
+      "newContent": {
+        "content": "欢迎使用AI助手！这是一个示例卡片，想要流畅地使用，你只需要记住一个规则——插头插在插座上：左边的插头插在右边的插座上，以及上面的插头插在下面的插座上。1"
+      }
+    },
+    {
+      "timestamp": "2025-07-07T00:24:53.449+08:00",
+      "category": "card_operation",
+      "operationType": "restore",
+      "cardId": "text_card_1",
+      "cardType": "text",
+      "oldContent": null,
+      "newContent": {
+        "content": "欢迎使用AI助手！这是一个示例卡片，想要流畅地使用，你只需要记住一个规则——插头插在插座上：左边的插头插在右边的插座上，以及上面的插头插在下面的插座上。1"
+      }
+    },
+    {
+      "timestamp": "2025-07-07T00:24:56.323+08:00",
+      "category": "connection",
+      "operationType": "connect",
+      "connectionId": "conn_prompt_1_port_1_to_text_card_1_1751819096322",
+      "startCardId": "prompt_1",
+      "startCardType": "prompt",
+      "endCardId": "text_card_1",
+      "endCardType": "text"
+    },
+    {
+      "timestamp": "2025-07-07T00:24:58.759+08:00",
+      "category": "connection",
+      "operationType": "disconnect",
+      "connectionId": "conn_prompt_1_port_1_to_text_card_1_1751819096322",
+      "startCardId": "prompt_1",
+      "startCardType": "prompt",
+      "endCardId": "text_card_1",
+      "endCardType": "text"
+    }
+  ]
+}
