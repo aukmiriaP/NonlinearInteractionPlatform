@@ -2,7 +2,6 @@ import { showAlert, showConfirm } from './js/customDialogs.js';
 import { PromptCardManager } from './js/promptCard.js';
 import { MarkdownHandler } from './js/markdownHandler.js';
 import { ConnectionManager } from './js/connectionManager.js';
-import { CONFIG } from './config.js';
 import { initializeCardManagement } from './js/promptCard.js';
 import hierarchicalIdManager from './js/hierarchicalIdManager.js';
 import './js/recycleBin.js'; // 引入回收站功能
@@ -25,15 +24,72 @@ const MODEL_CONFIG = {
 
 // 检测是否为开发模式
 const isDevelopment = window.location.hostname === '127.0.0.1';
+const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 
-// 更新配置
-const API_CONFIG = {
-    TONGYI_API_KEY: CONFIG.TONGYI_API_KEY,
-    API_URL: isDevelopment ? null : 'http://localhost:3000/api/chat',
-    DEEPSEEK_API_KEY: CONFIG.DEEPSEEK_API_KEY,
-    CUSTOM_MODEL: CONFIG.CUSTOM_MODEL,
-    SYSTEM_MESSAGE: CONFIG.SYSTEM_MESSAGE
+const CUSTOM_MODEL_STORAGE_KEY = 'nonlinear_custom_model_config';
+
+const DEFAULT_CONFIG = {
+    TONGYI_API_KEY: '',
+    DEEPSEEK_API_KEY: '',
+    CUSTOM_MODEL: {
+        BASE_URL: '',
+        API_KEY: '',
+        MODEL: ''
+    },
+    SYSTEM_MESSAGE: {
+        role: 'system',
+        content: '你是一个专业的文字编辑，熟知中国的出版规范，精通编校质量标准。同时，对于任何请求，你都会直接给出结果，不会做过多的解释。'
+    }
 };
+
+function isConfiguredKey(key, placeholder) {
+    return Boolean(key && typeof key === 'string' && key.trim() && key.trim() !== placeholder);
+}
+
+function loadSavedCustomModel() {
+    try {
+        const raw = localStorage.getItem(CUSTOM_MODEL_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.BASE_URL || parsed.API_KEY || parsed.MODEL)) {
+            return {
+                BASE_URL: (parsed.BASE_URL || '').trim(),
+                API_KEY: (parsed.API_KEY || '').trim(),
+                MODEL: (parsed.MODEL || '').trim()
+            };
+        }
+    } catch (error) {
+        console.warn('读取本地自定义模型配置失败:', error);
+    }
+    return null;
+}
+
+const savedCustomModel = loadSavedCustomModel();
+
+// 更新配置（优先使用浏览器本地保存的自定义模型，本地运行时兼容读取 config.js）
+const API_CONFIG = {
+    TONGYI_API_KEY: DEFAULT_CONFIG.TONGYI_API_KEY,
+    API_URL: isDevelopment ? null : 'http://localhost:3000/api/chat',
+    DEEPSEEK_API_KEY: DEFAULT_CONFIG.DEEPSEEK_API_KEY,
+    CUSTOM_MODEL: savedCustomModel || { ...DEFAULT_CONFIG.CUSTOM_MODEL },
+    SYSTEM_MESSAGE: { ...DEFAULT_CONFIG.SYSTEM_MESSAGE }
+};
+
+if (isLocalHost) {
+    import('./config.js')
+        .then(({ CONFIG }) => {
+            if (!CONFIG) return;
+            if (CONFIG.TONGYI_API_KEY) API_CONFIG.TONGYI_API_KEY = CONFIG.TONGYI_API_KEY;
+            if (CONFIG.DEEPSEEK_API_KEY) API_CONFIG.DEEPSEEK_API_KEY = CONFIG.DEEPSEEK_API_KEY;
+            if (CONFIG.SYSTEM_MESSAGE) API_CONFIG.SYSTEM_MESSAGE = CONFIG.SYSTEM_MESSAGE;
+            if (!savedCustomModel && CONFIG.CUSTOM_MODEL) {
+                API_CONFIG.CUSTOM_MODEL = CONFIG.CUSTOM_MODEL;
+            }
+        })
+        .catch(() => {
+            // 本地未创建 config.js 时保持默认空配置，可通过页面「自定义」模型弹窗填写
+        });
+}
 
 // DOM 元素
 const promptCards = document.querySelectorAll('.prompt-card');
@@ -804,32 +860,26 @@ function showCustomModelDialog() {
 
     // 保存按钮事件
     dialog.querySelector('.save-btn').addEventListener('click', () => {
-        const baseUrl = dialog.querySelector('#base-url').value.trim();
+        const baseUrl = dialog.querySelector('#base-url').value.trim().replace(/\/+$/, '');
         const apiKey = dialog.querySelector('#api-key').value.trim();
         const model = dialog.querySelector('#model-name').value.trim();
 
         if (!baseUrl || !apiKey || !model) return showAlert('请填写所有必要信息');
 
-        // 更新配置
+        // 更新配置并保存到浏览器本地存储
         API_CONFIG.CUSTOM_MODEL = {
             BASE_URL: baseUrl,
             API_KEY: apiKey,
             MODEL: model
         };
 
-        // 提示用户保存配置到 config.js
-        const configText = 
-`请将以下配置复制到你的 config.js 文件中的 CUSTOM_MODEL 部分：
+        try {
+            localStorage.setItem(CUSTOM_MODEL_STORAGE_KEY, JSON.stringify(API_CONFIG.CUSTOM_MODEL));
+        } catch (error) {
+            console.warn('保存自定义模型配置到本地存储失败:', error);
+        }
 
-CUSTOM_MODEL: {
-    BASE_URL: '${baseUrl}',
-    API_KEY: '${apiKey}',
-    MODEL: '${model}'
-},`;
-        
-        console.log('新的自定义模型配置：');
-        console.log(configText);
-        showAlert('配置已更新！请记得将新的配置保存到 config.js 文件中。\n配置信息已输出到控制台，你可以直接复制使用。').then(() => {
+        showAlert('配置已保存到当前浏览器，刷新页面后仍会保留！').then(() => {
             dialog.remove();
         });
     });
@@ -958,12 +1008,17 @@ function initializeModelSelector() {
     const modelDropdown = document.querySelector('.model-dropdown');
     const modelOptions = document.querySelectorAll('.model-option');
     
-    // 设置默认模型为通义千问
-    let currentModel = 'tongyi';
+    // 如果浏览器已保存自定义模型配置，默认选中自定义模型；否则默认通义千问
+    const hasSavedCustomModel = Boolean(
+        API_CONFIG.CUSTOM_MODEL?.BASE_URL &&
+        API_CONFIG.CUSTOM_MODEL?.API_KEY &&
+        API_CONFIG.CUSTOM_MODEL?.MODEL
+    );
+    let currentModel = hasSavedCustomModel ? 'custom' : 'tongyi';
     
     // 设置初始选中状态
     modelOptions.forEach(opt => {
-        if (opt.dataset.model === 'tongyi') {
+        if (opt.dataset.model === currentModel) {
             opt.classList.add('selected');
         } else {
             opt.classList.remove('selected');
@@ -1080,12 +1135,14 @@ async function callAIAPI(message, model) {
 
     // 其他模型的处理逻辑保持不变
     if (modelInfo.model === 'custom') {
-        if (!API_CONFIG.CUSTOM_MODEL?.BASE_URL) {
-            throw new Error('自定义模型未配置');
+        if (!API_CONFIG.CUSTOM_MODEL?.BASE_URL || !API_CONFIG.CUSTOM_MODEL?.API_KEY || !API_CONFIG.CUSTOM_MODEL?.MODEL) {
+            throw new Error('自定义模型未配置完整，请点击提交按钮右侧下拉菜单选择「自定义」填写 Base URL、API Key 和模型名称');
         }
 
+        const customBaseUrl = API_CONFIG.CUSTOM_MODEL.BASE_URL.replace(/\/+$/, '');
+
         try {
-            const response = await fetch(`${API_CONFIG.CUSTOM_MODEL.BASE_URL}/chat/completions`, {
+            const response = await fetch(`${customBaseUrl}/chat/completions`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${API_CONFIG.CUSTOM_MODEL.API_KEY}`,
@@ -1143,6 +1200,9 @@ async function callAIAPI(message, model) {
             throw error;
         }
     } else if (modelInfo.model === 'tongyi') {
+        if (!isConfiguredKey(API_CONFIG.TONGYI_API_KEY, 'your-tongyi-api-key-here')) {
+            throw new Error('未配置通义千问 API Key，请点击提交按钮右侧下拉菜单选择「自定义」配置你的 API Key');
+        }
         try {
             const response = await fetch("https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", {
                 method: 'POST',
@@ -1205,8 +1265,8 @@ async function callAIAPI(message, model) {
             throw error;
         }
     } else if (modelInfo.model === 'deepseek-v3' || modelInfo.model === 'deepseek-r1') {
-        if (!API_CONFIG.DEEPSEEK_API_KEY) {
-            throw new Error('DeepSeek API 密钥未配置');
+        if (!isConfiguredKey(API_CONFIG.DEEPSEEK_API_KEY, 'your-deepseek-api-key-here')) {
+            throw new Error('未配置 DeepSeek API Key，请点击提交按钮右侧下拉菜单选择「自定义」配置你的 API Key');
         }
 
         const modelName = modelInfo.model === 'deepseek-v3' ? 
